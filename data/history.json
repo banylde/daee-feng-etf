@@ -514,6 +514,94 @@
      "score": 59.3
     }
    ]
+  },
+  {
+   "date": "2026-12-11",
+   "computed_at": "2026-12-12 08:49",
+   "changes": [
+    "红利ETF(79.6) 替换 计算机ETF(46.1)",
+    "医疗ETF(76.8) 替换 芯片ETF(48.6)",
+    "机器人ETF(76.1) 替换 半导体ETF(56.1)"
+   ],
+   "reason": "红利ETF(79.6) 替换 计算机ETF(46.1)；医疗ETF(76.8) 替换 芯片ETF(48.6)；机器人ETF(76.1) 替换 半导体ETF(56.1)",
+   "entered": [
+    {
+     "code": "510880",
+     "name": "红利ETF"
+    },
+    {
+     "code": "512170",
+     "name": "医疗ETF"
+    },
+    {
+     "code": "562500",
+     "name": "机器人ETF"
+    }
+   ],
+   "exited": [
+    {
+     "code": "512480",
+     "name": "半导体ETF"
+    },
+    {
+     "code": "159995",
+     "name": "芯片ETF"
+    },
+    {
+     "code": "512720",
+     "name": "计算机ETF"
+    }
+   ],
+   "holdings": [
+    {
+     "code": "512690",
+     "name": "酒ETF",
+     "weight": "1/8",
+     "score": 99.6
+    },
+    {
+     "code": "159928",
+     "name": "消费ETF",
+     "weight": "1/8",
+     "score": 96.8
+    },
+    {
+     "code": "159996",
+     "name": "家电ETF",
+     "weight": "1/8",
+     "score": 88.9
+    },
+    {
+     "code": "512010",
+     "name": "医药ETF",
+     "weight": "1/8",
+     "score": 86.8
+    },
+    {
+     "code": "510880",
+     "name": "红利ETF",
+     "weight": "1/8",
+     "score": 79.6
+    },
+    {
+     "code": "512170",
+     "name": "医疗ETF",
+     "weight": "1/8",
+     "score": 76.8
+    },
+    {
+     "code": "562500",
+     "name": "机器人ETF",
+     "weight": "1/8",
+     "score": 76.1
+    },
+    {
+     "code": "512800",
+     "name": "银行ETF",
+     "weight": "1/8",
+     "score": 68.6
+    }
+   ]
   }
  ]
 }
