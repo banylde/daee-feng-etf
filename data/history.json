@@ -602,6 +602,85 @@
      "score": 68.6
     }
    ]
+  },
+  {
+   "date": "2026-12-18",
+   "computed_at": "2026-12-18 22:24",
+   "changes": [
+    "煤炭ETF(74.6) 替换 医药ETF(38.9)",
+    "汽车ETF(66.4) 替换 银行ETF(41.1)"
+   ],
+   "reason": "煤炭ETF(74.6) 替换 医药ETF(38.9)；汽车ETF(66.4) 替换 银行ETF(41.1)",
+   "entered": [
+    {
+     "code": "515220",
+     "name": "煤炭ETF"
+    },
+    {
+     "code": "516110",
+     "name": "汽车ETF"
+    }
+   ],
+   "exited": [
+    {
+     "code": "512010",
+     "name": "医药ETF"
+    },
+    {
+     "code": "512800",
+     "name": "银行ETF"
+    }
+   ],
+   "holdings": [
+    {
+     "code": "512690",
+     "name": "酒ETF",
+     "weight": "1/8",
+     "score": 86.4
+    },
+    {
+     "code": "562500",
+     "name": "机器人ETF",
+     "weight": "1/8",
+     "score": 85.4
+    },
+    {
+     "code": "512170",
+     "name": "医疗ETF",
+     "weight": "1/8",
+     "score": 75.7
+    },
+    {
+     "code": "515220",
+     "name": "煤炭ETF",
+     "weight": "1/8",
+     "score": 74.6
+    },
+    {
+     "code": "159928",
+     "name": "消费ETF",
+     "weight": "1/8",
+     "score": 71.4
+    },
+    {
+     "code": "159996",
+     "name": "家电ETF",
+     "weight": "1/8",
+     "score": 69.6
+    },
+    {
+     "code": "516110",
+     "name": "汽车ETF",
+     "weight": "1/8",
+     "score": 66.4
+    },
+    {
+     "code": "510880",
+     "name": "红利ETF",
+     "weight": "1/8",
+     "score": 60.0
+    }
+   ]
   }
  ]
 }
