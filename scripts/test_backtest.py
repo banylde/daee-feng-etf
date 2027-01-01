@@ -85,6 +85,39 @@ def test_score_formula():
     assert [r["score"] for r in rows] == [0, 0]
 
 
+def test_next_rebalance_skips_weekends_and_2027_new_year():
+    # 普通周五之后仍是下一个周五
+    assert fetch.next_rebalance_after("2026-12-18").isoformat() == "2026-12-25"
+    assert fetch.is_a_share_trading_day("2026-12-25")
+    # 2027 元旦：1 月 1 日（周五）至 1 月 3 日休市，1 月 4 日开市
+    assert fetch.next_friday_after("2026-12-25").isoformat() == "2027-01-01"
+    assert not fetch.is_a_share_trading_day("2027-01-01")
+    assert not fetch.is_a_share_trading_day("2027-01-02")
+    assert not fetch.is_a_share_trading_day("2027-01-03")
+    assert fetch.next_trading_day("2027-01-01").isoformat() == "2027-01-04"
+    assert fetch.next_rebalance_after("2026-12-25").isoformat() == "2027-01-04"
+    # 周末顺延到周一
+    assert fetch.next_trading_day("2026-12-26").isoformat() == "2026-12-28"
+    assert fetch.next_trading_day("2026-12-27").isoformat() == "2026-12-28"
+    # 2026 中秋周五休市，顺延到下周一
+    assert fetch.next_rebalance_after("2026-09-18").isoformat() == "2026-09-28"
+    of, changed = fetch.sync_next_rebalance({
+        "rebalance_date": "2026-12-25",
+        "next_rebalance": "2027-01-01",
+        "codes": ["512690"],
+        "buffer": 5,
+    })
+    assert changed is True
+    assert of["next_rebalance"] == "2027-01-04"
+    assert of["codes"] == ["512690"]
+    assert of["buffer"] == 5
+    official = json.load(open(os.path.join(ROOT, "data", "official.json"), encoding="utf-8"))
+    latest = json.load(open(os.path.join(ROOT, "data", "latest.json"), encoding="utf-8"))
+    assert official["next_rebalance"] == fetch.next_rebalance_after(official["rebalance_date"]).isoformat()
+    assert fetch.is_a_share_trading_day(official["next_rebalance"])
+    assert latest["official"]["next_rebalance"] == official["next_rebalance"]
+
+
 def test_week_end_matches_previous_scan():
     def old(dates, today):
         D = [dt.date.fromisoformat(d) for d in dates]

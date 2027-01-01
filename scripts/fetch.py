@@ -240,6 +240,66 @@ def as_date(d):
         return d
     return dt.date.fromisoformat(d)
 
+# 沪深交易所已公布的工作日休市日。周末另判。来源：上交所 2025–2027 年休市安排。
+# 2028 年起若尚未公布年度安排，仍会避开周末，法定休市日需在公布后补入。
+SSE_WEEKDAY_HOLIDAYS = frozenset({
+    # 2025
+    "2025-01-01",
+    "2025-01-28", "2025-01-29", "2025-01-30", "2025-01-31", "2025-02-03", "2025-02-04",
+    "2025-04-04",
+    "2025-05-01", "2025-05-02", "2025-05-05",
+    "2025-06-02",
+    "2025-10-01", "2025-10-02", "2025-10-03", "2025-10-06", "2025-10-07", "2025-10-08",
+    # 2026
+    "2026-01-01", "2026-01-02",
+    "2026-02-16", "2026-02-17", "2026-02-18", "2026-02-19", "2026-02-20", "2026-02-23",
+    "2026-04-06",
+    "2026-05-01", "2026-05-04", "2026-05-05",
+    "2026-06-19",
+    "2026-09-25",
+    "2026-10-01", "2026-10-02", "2026-10-05", "2026-10-06", "2026-10-07",
+    # 2027
+    "2027-01-01",
+    "2027-02-05", "2027-02-08", "2027-02-09", "2027-02-10", "2027-02-11", "2027-02-12",
+    "2027-04-05",
+    "2027-05-03", "2027-05-04", "2027-05-05",
+    "2027-06-09",
+    "2027-09-15",
+    "2027-10-01", "2027-10-04", "2027-10-05", "2027-10-06", "2027-10-07",
+})
+
+def is_a_share_trading_day(d):
+    """A 股交易日：周一至周五，且不是已公布的沪深法定休市日。"""
+    d = as_date(d)
+    return d.weekday() < 5 and d.isoformat() not in SSE_WEEKDAY_HOLIDAYS
+
+def next_trading_day(d):
+    """当天若已是交易日则返回当天，否则顺延到下一个 A 股交易日。"""
+    d = as_date(d)
+    while not is_a_share_trading_day(d):
+        d += dt.timedelta(days=1)
+    return d
+
+def next_friday_after(d):
+    """当前日期之后的下一个周五。调仓日若已是周五，则取再下一周的周五。"""
+    d = as_date(d)
+    return d + dt.timedelta(days=(4 - d.weekday()) % 7 or 7)
+
+def next_rebalance_after(rebalance_date):
+    """下次换仓日：调仓日之后的下一个周五；落入周末或法定休市日则顺延到下一个交易日。"""
+    return next_trading_day(next_friday_after(rebalance_date))
+
+def sync_next_rebalance(OF):
+    """按交易日历重写 next_rebalance。名单、得分和调仓门槛保持原样。"""
+    if not OF or not OF.get("rebalance_date"):
+        return OF, False
+    nxt = next_rebalance_after(OF["rebalance_date"]).isoformat()
+    if OF.get("next_rebalance") == nxt:
+        return OF, False
+    OF = dict(OF)
+    OF["next_rebalance"] = nxt
+    return OF, True
+
 def week_end_dates(dates, today):
     """每个已结束周的最后交易日。判定与原先 last_week_end 逐条相同。"""
     today = as_date(today)
@@ -324,11 +384,15 @@ def main():
         nm = {e["code"]: e["name"] for e in cfg["etfs"]}
         inc = OF.get("codes", [])
         kept, changes, sc = choose_codes(rrows, inc, top_n, buf, nm)
-        Rd = dt.date.fromisoformat(R); nxt = Rd + dt.timedelta(days=(4 - Rd.weekday()) % 7 or 7)
+        nxt = next_rebalance_after(R)
         OF = {"rebalance_date": R, "next_rebalance": nxt.isoformat(), "freq": rb["freq"], "buffer": buf,
               "codes": kept, "scores": {c: sc[c] for c in kept}, "prev_codes": inc, "prev_rebalance_date": OF.get("rebalance_date"),
               "changes": changes, "computed_at": dt.datetime.now(BJ).strftime("%Y-%m-%d %H:%M")}
         json.dump(OF, open(opath, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    else:
+        OF, changed = sync_next_rebalance(OF)
+        if changed:
+            json.dump(OF, open(opath, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     names = {e["code"]: e["name"] for e in cfg["etfs"]}
     append_history(OF, names)
     top = OF["codes"]; prev_top = OF.get("prev_codes", [])
