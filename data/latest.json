@@ -60,7 +60,7 @@
  ],
  "official": {
   "rebalance_date": "2026-12-25",
-  "next_rebalance": "2027-01-01",
+  "next_rebalance": "2027-01-04",
   "freq": "weekly",
   "buffer": 5,
   "changes": [
